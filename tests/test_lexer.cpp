@@ -2,6 +2,7 @@
 
 #include "frontend/lexer.h"
 #include "frontend/token.h"
+#include "test_common.h"
 #include <cassert>
 #include <iostream>
 
@@ -9,6 +10,31 @@ void test_lexer_init() {
     auto input_filename = "resources/one.gary";
     Lexer lexer(input_filename);
     assert(lexer.getFilename() == input_filename);
+    TEST_PASSED;
+}
+
+static void check_token(Token actual, Token expected) {
+    if (actual.kind != expected.kind) {
+        if ((actual.str_value.has_value() && expected.str_value.has_value()) &&
+            (actual.str_value.value() != expected.str_value.value())) {
+
+            std::cerr << "Actual: " << tokenNames[actual.kind] << " (" << actual.str_value.value()
+                      << ")"
+                      << " Expected: " << tokenNames[expected.kind] << " ("
+                      << expected.str_value.value() << ")" << "\n";
+        }
+        std::cerr << "Actual: " << tokenNames[actual.kind] << ("(")
+                  << " Expected: " << tokenNames[expected.kind] << "\n";
+        std::terminate();
+    }
+    if ((actual.str_value.has_value() && expected.str_value.has_value()) &&
+        (actual.str_value.value() != expected.str_value.value())) {
+
+        std::cerr << "Actual: " << tokenNames[actual.kind] << " (" << actual.str_value.value()
+                  << ")"
+                  << " Expected: " << tokenNames[expected.kind] << " ("
+                  << expected.str_value.value() << ")" << "\n";
+    }
 }
 
 void test_lexer_dist() {
@@ -18,21 +44,21 @@ void test_lexer_dist() {
     constexpr Token dist_expected_tokens[] = {
         // clang-format off
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "dist"),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ax"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_f32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ay"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_f32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "bx"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_f32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "by"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_f32),
         Token(TokenKind::r_paren),
@@ -44,27 +70,27 @@ void test_lexer_dist() {
         Token(TokenKind::kw_sqrt),
         Token(TokenKind::l_paren),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ax"),
         Token(TokenKind::minus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "bx"),
         Token(TokenKind::r_paren),
         Token(TokenKind::star),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ax"),
         Token(TokenKind::minus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "bx"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ay"),
         Token(TokenKind::minus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "by"),
         Token(TokenKind::r_paren),
         Token(TokenKind::star),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "ay"),
         Token(TokenKind::minus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "by"),
         Token(TokenKind::r_paren),
         Token(TokenKind::r_paren),
         Token(TokenKind::semi),
@@ -75,9 +101,9 @@ void test_lexer_dist() {
 
     for (auto expected_dist_token : dist_expected_tokens) {
         auto actual = dist_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_dist_token.kind << "\n";
-        assert(actual.kind == expected_dist_token.kind);
+        check_token(actual, expected_dist_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_saxpy() {
@@ -87,23 +113,23 @@ void test_lexer_saxpy() {
     constexpr Token saxpy_expected_tokens[] = {
         // clang-format off
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "saxpy"),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "n"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_i32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "a"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_f32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::colon),
         Token(TokenKind::l_square),
         Token(TokenKind::kw_f32),
         Token(TokenKind::r_square),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::colon),
         Token(TokenKind::l_square),
         Token(TokenKind::kw_f32),
@@ -118,24 +144,25 @@ void test_lexer_saxpy() {
         Token(TokenKind::kw_return),
         Token(TokenKind::kw_map),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
-        Token(TokenKind::id),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::id, "i"),
+        Token(TokenKind::kw_in),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::dotdot),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "n"),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "a"),
         Token(TokenKind::star),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::l_square),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "i"),
         Token(TokenKind::r_square),
         Token(TokenKind::plus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::l_square),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "i"),
         Token(TokenKind::r_square),
+        Token(TokenKind::r_brace),
         Token(TokenKind::semi),
         Token(TokenKind::newline),
         Token(TokenKind::r_brace),
@@ -144,10 +171,9 @@ void test_lexer_saxpy() {
 
     for (auto expected_saxpy_token : saxpy_expected_tokens) {
         auto actual = saxpy_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_saxpy_token.kind
-                  << "\n";
-        assert(actual.kind == expected_saxpy_token.kind);
+        check_token(actual, expected_saxpy_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_dot() {
@@ -157,19 +183,19 @@ void test_lexer_dot() {
     constexpr Token dot_expected_tokens[] = {
         // clang-format off
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "dot"),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "n"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_i32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::colon),
         Token(TokenKind::l_square),
         Token(TokenKind::kw_f32),
         Token(TokenKind::r_square),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::colon),
         Token(TokenKind::l_square),
         Token(TokenKind::kw_f32),
@@ -182,27 +208,28 @@ void test_lexer_dot() {
         Token(TokenKind::kw_return),
         Token(TokenKind::kw_reduce),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
-        Token(TokenKind::id),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::id, "i"),
+        Token(TokenKind::kw_in),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::dotdot),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "n"),
         Token(TokenKind::comma),
         Token(TokenKind::kw_init),
-        Token(TokenKind::float_literal),
+        Token(TokenKind::float_literal, "0.0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
         Token(TokenKind::kw_acc),
         Token(TokenKind::plus),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::l_square),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "i"),
         Token(TokenKind::r_square),
         Token(TokenKind::star),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::l_square),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "i"),
         Token(TokenKind::r_square),
+        Token(TokenKind::r_brace),
         Token(TokenKind::semi),
         Token(TokenKind::newline),
         Token(TokenKind::r_brace),
@@ -211,9 +238,9 @@ void test_lexer_dot() {
 
     for (auto expected_dot_token : dot_expected_tokens) {
         auto actual = dot_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_dot_token.kind << "\n";
-        assert(actual.kind == expected_dot_token.kind);
+        check_token(actual, expected_dot_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_mm() {
@@ -223,13 +250,13 @@ void test_lexer_mm() {
     constexpr Token mm_expected_tokens[] = {
         // clang-format off
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "mm_test"),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_i32),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_i32),
         Token(TokenKind::r_paren),
@@ -239,20 +266,20 @@ void test_lexer_mm() {
         Token(TokenKind::l_paren),
         Token(TokenKind::kw_min),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::r_paren),
         Token(TokenKind::minus),
         Token(TokenKind::kw_max),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::comma),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "y"),
         Token(TokenKind::r_paren),
         Token(TokenKind::r_paren),
         Token(TokenKind::slash),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::semi),
         Token(TokenKind::newline),
         Token(TokenKind::r_brace),
@@ -261,9 +288,9 @@ void test_lexer_mm() {
 
     for (auto expected_mm_token : mm_expected_tokens) {
         auto actual = mm_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_mm_token.kind << "\n";
-        assert(actual.kind == expected_mm_token.kind);
+        check_token(actual, expected_mm_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_modulo() {
@@ -273,18 +300,18 @@ void test_lexer_modulo() {
     constexpr Token modulo_expected_tokens[] = {
         // clang-format off
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "modulo_test"),
         Token(TokenKind::l_paren),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::colon),
         Token(TokenKind::kw_i32),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
         Token(TokenKind::newline),
         Token(TokenKind::kw_return),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "x"),
         Token(TokenKind::percent),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::semi),
         Token(TokenKind::newline),
         Token(TokenKind::r_brace),
@@ -293,10 +320,9 @@ void test_lexer_modulo() {
 
     for (auto expected_modulo_token : modulo_expected_tokens) {
         auto actual = modulo_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_modulo_token.kind
-                  << "\n";
-        assert(actual.kind == expected_modulo_token.kind);
+        check_token(actual, expected_modulo_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_mega_comp() {
@@ -308,46 +334,46 @@ void test_lexer_mega_comp() {
         Token(TokenKind::comment),
         Token(TokenKind::newline),
         Token(TokenKind::kw_fn),
-        Token(TokenKind::id),
+        Token(TokenKind::id, "mega_comp_test"),
         Token(TokenKind::l_paren),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
         Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::equalequal),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::exclaimequal),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::greater),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::greaterequal),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::less),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::plus),
         Token(TokenKind::l_paren),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "1"),
         Token(TokenKind::lessequal),
-        Token(TokenKind::int_literal),
+        Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::semi),
         Token(TokenKind::newline),
@@ -357,10 +383,9 @@ void test_lexer_mega_comp() {
 
     for (auto expected_mega_comp_token : mega_comp_expected_tokens) {
         auto actual = mega_comp_lexer.lexToken();
-        std::cerr << "Actual: " << actual.kind << " Expected: " << expected_mega_comp_token.kind
-                  << "\n";
-        assert(actual.kind == expected_mega_comp_token.kind);
+        check_token(actual, expected_mega_comp_token);
     }
+    TEST_PASSED;
 }
 
 void test_lexer_main() {

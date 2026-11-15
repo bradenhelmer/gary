@@ -55,6 +55,7 @@ Token Lexer::lexIdOrKeyword() {
     auto isIdChar = [&](char c) { return isdigit(c) || isalpha(c) || c == '_'; };
     while (isIdChar(*curr)) {
         curr++;
+        curr_col++;
     }
     std::string_view lexeme(start, curr - start);
     auto it = keywordMap.find(lexeme);
@@ -64,12 +65,27 @@ Token Lexer::lexIdOrKeyword() {
     return Token(TokenKind::id, lexeme);
 }
 
-Token Lexer::lexIntOrFloatLiteral() { return Token(TokenKind::int_literal); }
+Token Lexer::lexIntOrFloatLiteral() {
+    char *start = curr - 1;
+    bool dot_seen = false;
+    Token ret(TokenKind::int_literal);
+    while (isdigit(*curr) || (*curr == '.' && !dot_seen)) {
+        if (*curr == '.') {
+            dot_seen = true;
+            ret.kind = TokenKind::float_literal;
+        }
+        curr++;
+        curr_col++;
+    }
+    ret.str_value = std::string_view(start, curr - start);
+    return ret;
+}
 
 Token Lexer::lexComment() {
     // Here we assume curr is at the first character after the '//'
     while (*curr != '\n') {
         curr++;
+        curr_col++;
     }
     return Token(TokenKind::comment);
 }
@@ -82,7 +98,7 @@ Token Lexer::lexToken() {
     switch (*(curr++)) {
     // Punctuator/start of punctuator cases.
     case '[':
-        return Token(TokenKind::l_brace);
+        return Token(TokenKind::l_square);
     case ']':
         return Token(TokenKind::r_square);
     case '(':
@@ -157,8 +173,23 @@ Token Lexer::lexToken() {
     // Newline
     case '\n':
         curr_line++;
+        curr_col = 1;
         return Token(TokenKind::newline);
-    case '0':
+    case '0': {
+
+        if (*curr == '.' && isdigit(*(curr + 1))) {
+            char *start = curr - 1;
+            curr++;
+            curr_col++;
+            while (isdigit(*curr)) {
+                curr++;
+                curr_col++;
+            }
+            return Token(TokenKind::float_literal, std::string_view(start, curr - start));
+        }
+        return Token(TokenKind::int_literal, std::string_view{curr - 1, 1});
+    }
+
     case '1':
     case '2':
     case '3':
