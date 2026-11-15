@@ -218,4 +218,5 @@ Token Lexer::lexToken() {
         return lexIdOrKeyword();
         // clang-format on
     }
+    return Token(TokenKind::unknown);
 }

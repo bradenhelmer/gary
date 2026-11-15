@@ -14,6 +14,7 @@
 #define GARY_PUNCTUATOR(NAME, SYMBOL) GARY_TOKEN(NAME)
 #endif
 
+GARY_TOKEN(unknown)
 GARY_TOKEN(comment)
 GARY_TOKEN(id)
 GARY_TOKEN(newline)
