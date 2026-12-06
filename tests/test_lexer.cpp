@@ -9,7 +9,7 @@
 void test_lexer_init() {
     auto input_filename = "resources/one.gary";
     Lexer lexer(input_filename);
-    assert(lexer.getFilename() == input_filename);
+    assert(lexer.getFilename() == input_filename && "expected filename does not match");
     TEST_PASSED;
 }
 
