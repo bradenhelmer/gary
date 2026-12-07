@@ -1,6 +1,7 @@
 #include "test_common.h"
 #include "util/arena.h"
 #include <cassert>
+#include <concepts>
 #include <new>
 
 void test_arena_init() {
@@ -69,8 +70,61 @@ void test_arena_aligned() {
     TEST_PASSED;
 }
 
+struct NT {
+
+    inline static int ctor_count = 0;
+
+    int a;
+    int b;
+
+    NT(int a, int b) : a(a), b(b) { ctor_count++; }
+};
+
+struct C {
+    inline static int ctor_count = 0;
+    int c;
+
+    C(int c) : c(c) { ctor_count++; }
+};
+
+struct NT_nested {
+    C c;
+
+    NT_nested(int c) : c(C(c)) {}
+};
+
+void test_arena_nontrivial() {
+    Arena arena(64);
+
+    NT *nt_rval = arena.allocate<NT>(1, 2);
+    assert(nt_rval->a == 1 && nt_rval->b == 2);
+
+    int a = 1, b = 2;
+    NT *nt_lval = arena.allocate<NT>(a, b);
+    assert(nt_lval->a == 1 && nt_lval->b == 2);
+
+    assert(NT::ctor_count == 2);
+
+    static_assert(std::constructible_from<NT, int, int>);
+    static_assert(!std::constructible_from<NT, const char *>);
+
+    arena.reset();
+
+    static_assert(std::constructible_from<NT_nested, int>);
+
+    NT_nested *ntn_1 = arena.allocate<NT_nested>(1);
+    assert(ntn_1->c.c == 1);
+    NT_nested *ntn_2 = arena.allocate<NT_nested>(2);
+    assert(ntn_2->c.c == 2);
+
+    assert(C::ctor_count == 2);
+
+    TEST_PASSED;
+}
+
 void test_arena_main() {
     test_arena_init();
     test_arena_basic_allocation();
     test_arena_aligned();
+    test_arena_nontrivial();
 }
