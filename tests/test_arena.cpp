@@ -122,9 +122,31 @@ void test_arena_nontrivial() {
     TEST_PASSED;
 }
 
+// Size (8)
+struct Many {
+    int a;
+    int b;
+};
+
+void test_arena_allocate_many() {
+    Arena arena(64);
+
+    Many *m = arena.allocate_many<Many>(8);
+
+    try {
+        auto extra = arena.allocate<Many>();
+        abort();
+    }
+    catch (const std::bad_alloc &) {
+        // happy path.
+    }
+    TEST_PASSED;
+}
+
 void test_arena_main() {
     test_arena_init();
     test_arena_basic_allocation();
     test_arena_aligned();
     test_arena_nontrivial();
+    test_arena_allocate_many();
 }

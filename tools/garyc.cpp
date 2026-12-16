@@ -1,4 +1,6 @@
 #include "frontend/parser.h"
+#include "frontend/source_file.h"
+#include "util/arena.h"
 #include <fcntl.h>
 #include <iostream>
 #include <sys/mman.h>
@@ -12,8 +14,20 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    Parser parser(argv[1]);
-    parser.printFile();
+    SourceFile input_file(argv[1]);
+
+    Arena arena(8192);
+
+    Parser parser(input_file.view(), arena);
+
+    GaryProgram *ast = parser.parseGaryProgram();
+
+    if (argc > 2) {
+        std::string option = argv[2];
+        if (option == "--emit-ast") {
+            ast->emitAST();
+        }
+    }
 
     return 0;
 }

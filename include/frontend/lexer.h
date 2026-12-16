@@ -2,7 +2,6 @@
 
 #include "frontend/token.h"
 #include <format>
-#include <string>
 
 // Lexer class definition.
 //
@@ -11,12 +10,8 @@
 class Lexer {
 
 private:
-    std::string input_filename;
-    int input_fd;
-    size_t input_file_size;
-
-    char *start;
-    char *curr;
+    const char *start;
+    const char *curr;
 
     int curr_line;
     int curr_col;
@@ -27,16 +22,15 @@ private:
     Token lexIdOrKeyword();
     Token lexIntOrFloatLiteral();
     void throwLexError(int offset = 1) const {
-        throw std::runtime_error(std::format("Unknown token starting with '{}', at {}:{}:{}",
-                                             *(curr - offset), input_filename, curr_line,
-                                             curr_col - offset));
+        throw std::runtime_error(std::format("Unknown token starting with '{}', at {}:{}",
+                                             *(curr - offset), curr_line, curr_col - offset));
     }
 
 public:
-    Lexer(std::string &&input_filename);
-    ~Lexer();
+    Lexer(std::string_view source);
 
     void printFile();
-    const std::string &getFilename() const { return input_filename; }
     Token lexToken();
+    int getCurrLine() const { return curr_line; }
+    int getCurrCol() const { return curr_col; }
 };

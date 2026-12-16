@@ -29,7 +29,7 @@ add_custom_target(
   COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tests/resources
           ${CMAKE_BINARY_DIR}/resources
   COMMAND "${CMAKE_BINARY_DIR}/garyc-tests"
-  DEPENDS garyc-tests)
+  DEPENDS garyc garyc-tests)
 
 # Format
 add_custom_target(format clang-format -i ${SRC} ${HEADERS} ${TEST_SRC}

@@ -1,46 +1,10 @@
 #include "frontend/lexer.h"
 #include <cctype>
 #include <fcntl.h>
-#include <iostream>
-#include <stdexcept>
 #include <sys/mman.h>
 #include <unistd.h>
 
-Lexer::Lexer(std::string &&input_filename) : input_filename(std::move(input_filename)) { init(); }
-
-void Lexer::init() {
-
-    input_fd = open(input_filename.c_str(), O_RDONLY);
-    if (input_fd == -1) {
-        throw std::runtime_error(std::format("Error opening file {}\n", input_filename));
-    }
-
-    input_file_size = lseek(input_fd, 0, SEEK_END);
-    start =
-        static_cast<char *>(mmap(nullptr, input_file_size, PROT_READ, MAP_PRIVATE, input_fd, 0));
-
-    if (start == MAP_FAILED) {
-        close(input_fd);
-        throw std::runtime_error(
-            std::format("Error mapping input file {} to memory.\n", input_filename));
-    }
-
-    curr = start;
-
-    curr_line = 1;
-    curr_col = 1;
-}
-
-Lexer::~Lexer() {
-    munmap(start, input_file_size);
-    close(input_fd);
-}
-
-void Lexer::printFile() {
-    for (int i = 0; i < input_file_size; i++) {
-        std::cout << start[i];
-    }
-}
+Lexer::Lexer(std::string_view source) : start(source.data()), curr(start) {}
 
 void Lexer::eatWhitespace() {
     while (*curr == ' ' || *curr == '\t' || *curr == '\r') {
@@ -51,7 +15,7 @@ void Lexer::eatWhitespace() {
 
 Token Lexer::lexIdOrKeyword() {
     // Here we assume curr is at the second position of the identifier.
-    char *start = curr - 1;
+    const char *start = curr - 1;
     auto isIdChar = [&](char c) { return isdigit(c) || isalpha(c) || c == '_'; };
     while (isIdChar(*curr)) {
         curr++;
@@ -66,7 +30,7 @@ Token Lexer::lexIdOrKeyword() {
 }
 
 Token Lexer::lexIntOrFloatLiteral() {
-    char *start = curr - 1;
+    const char *start = curr - 1;
     bool dot_seen = false;
     Token ret(TokenKind::int_literal);
     while (isdigit(*curr) || (*curr == '.' && !dot_seen)) {
@@ -178,7 +142,7 @@ Token Lexer::lexToken() {
     case '0': {
 
         if (*curr == '.' && isdigit(*(curr + 1))) {
-            char *start = curr - 1;
+            const char *start = curr - 1;
             curr++;
             curr_col++;
             while (isdigit(*curr)) {

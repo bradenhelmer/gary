@@ -46,6 +46,11 @@ public:
         return std::construct_at(static_cast<T *>(mem), std::forward<Args>(args)...);
     }
 
+    template <typename T> T *allocate_many(std::size_t count) {
+        void *mem = allocate_bytes(sizeof(T) * count, alignof(T));
+        return static_cast<T *>(mem);
+    }
+
     void reset() noexcept { offset = 0; }
     std::size_t capacity() const { return _capacity; }
 };

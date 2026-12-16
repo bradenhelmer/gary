@@ -1,6 +1,7 @@
 // Lexer tests
 
 #include "frontend/lexer.h"
+#include "frontend/source_file.h"
 #include "frontend/token.h"
 #include "test_common.h"
 #include <cassert>
@@ -8,8 +9,7 @@
 
 void test_lexer_init() {
     auto input_filename = "resources/one.gary";
-    Lexer lexer(input_filename);
-    assert(lexer.getFilename() == input_filename && "expected filename does not match");
+    Lexer lexer(SourceFile(input_filename).view());
     TEST_PASSED;
 }
 
@@ -39,7 +39,8 @@ static void check_token(Token actual, Token expected) {
 
 void test_lexer_dist() {
     auto dist = "resources/dist.gary";
-    Lexer dist_lexer(dist);
+    SourceFile source(dist);
+    Lexer dist_lexer(source.view());
 
     constexpr Token dist_expected_tokens[] = {
         // clang-format off
@@ -108,7 +109,8 @@ void test_lexer_dist() {
 
 void test_lexer_saxpy() {
     auto saxpy = "resources/saxpy.gary";
-    Lexer saxpy_lexer(saxpy);
+    SourceFile source(saxpy);
+    Lexer saxpy_lexer(source.view());
 
     constexpr Token saxpy_expected_tokens[] = {
         // clang-format off
@@ -178,7 +180,8 @@ void test_lexer_saxpy() {
 
 void test_lexer_dot() {
     auto dot = "resources/dot.gary";
-    Lexer dot_lexer(dot);
+    SourceFile source(dot);
+    Lexer dot_lexer(source.view());
 
     constexpr Token dot_expected_tokens[] = {
         // clang-format off
@@ -245,7 +248,8 @@ void test_lexer_dot() {
 
 void test_lexer_mm() {
     auto mm_test = "resources/mm_test.gary";
-    Lexer mm_lexer(mm_test);
+    SourceFile source(mm_test);
+    Lexer mm_lexer(source.view());
 
     constexpr Token mm_expected_tokens[] = {
         // clang-format off
@@ -295,7 +299,8 @@ void test_lexer_mm() {
 
 void test_lexer_modulo() {
     auto modulo_test = "resources/modulo_test.gary";
-    Lexer modulo_lexer(modulo_test);
+    SourceFile source(modulo_test);
+    Lexer modulo_lexer(source.view());
 
     constexpr Token modulo_expected_tokens[] = {
         // clang-format off
@@ -327,7 +332,8 @@ void test_lexer_modulo() {
 
 void test_lexer_mega_comp() {
     auto mega_comp_test = "resources/mega_comp_test.gary";
-    Lexer mega_comp_lexer(mega_comp_test);
+    SourceFile source(mega_comp_test);
+    Lexer mega_comp_lexer(source.view());
 
     constexpr Token mega_comp_expected_tokens[] = {
         // clang-format off
