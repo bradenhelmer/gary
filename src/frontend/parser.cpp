@@ -27,15 +27,7 @@ GaryProgram *Parser::parseGaryProgram() {
 
     advance();
 
-    if (curr_tok.kind == TokenKind::comment) {
-        do {
-            advance();
-        } while (curr_tok.kind == TokenKind::comment);
-    }
-
-    if (curr_tok.kind != TokenKind::kw_fn) {
-        addParseError("expected function declaration with 'fn' keyword.");
-    }
+    match(TokenKind::kw_fn, "expected function declaration with 'fn' keyword.");
 
     while (curr_tok.kind == TokenKind::kw_fn) {
         local_function_decls.push_back(parseFunctionDecl());
@@ -55,23 +47,15 @@ GaryProgram *Parser::parseGaryProgram() {
 }
 
 FunctionDecl *Parser::parseFunctionDecl() {
-    // Eat the fn keyword token.
-    advance();
-    if (curr_tok.kind != TokenKind::id) {
-        addParseError("expected function identifier.");
-    }
+    advance(); // Eat fn
+    match(TokenKind::id, "expected function identifier.");
 
     FunctionDecl *decl = ast_arena.allocate<FunctionDecl>();
 
     decl->name = curr_tok.str_value.value();
+    advance(); // Eat id
 
-    advance();
-
-    if (curr_tok.kind != TokenKind::l_paren) {
-        addParseError("expected '(' after function identifier.");
-    }
-
-    advance();
+    matchAndAdvance(TokenKind::l_paren, "expected '(' after function identifier.");
 
     if (curr_tok.kind == TokenKind::r_paren) {
         decl->param_count = 0;
@@ -84,43 +68,17 @@ FunctionDecl *Parser::parseFunctionDecl() {
         // Parse param list.
     }
 
-    if (curr_tok.kind != TokenKind::arrow) {
-        addParseError("expected '->' after ')'.");
-    }
-
-    advance();
+    matchAndAdvance(TokenKind::arrow, "expected '->' after ')'.");
 
     decl->return_type = parsePrimType();
 
-    if (curr_tok.kind != TokenKind::l_brace) {
-        addParseError("expected '{' after return type!");
-    }
-    advance();
-
-    eatNewLines();
-
-    if (curr_tok.kind != TokenKind::kw_return) {
-        addParseError("expected 'return' keyword at start of function body");
-    }
-
-    advance();
+    matchAndAdvance(TokenKind::l_brace, "expected '{' after return type!");
+    matchAndAdvance(TokenKind::kw_return, "expected 'return' keyword at start of function body");
 
     decl->return_expression = parseExpression();
 
-    if (curr_tok.kind != TokenKind::semi) {
-        addParseError("expected ';' after return expression.");
-    }
-
-    advance();
-
-    eatNewLines();
-
-    if (curr_tok.kind != TokenKind::r_brace) {
-        std::cout << tokenNames[curr_tok.kind] << "\n";
-        addParseError("expected '}' after function body.");
-    }
-
-    advance();
+    matchAndAdvance(TokenKind::semi, "expected ';' after return expression.");
+    matchAndAdvance(TokenKind::r_brace, "expected '}' after function body.");
 
     return decl;
 }

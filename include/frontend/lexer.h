@@ -18,7 +18,7 @@ private:
 
     void init();
     void eatWhitespace();
-    Token lexComment();
+    Token eatCommentAndLex();
     Token lexIdOrKeyword();
     Token lexIntOrFloatLiteral();
     void throwLexError(int offset = 1) const {

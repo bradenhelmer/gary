@@ -136,8 +136,7 @@ void test_arena_allocate_many() {
     try {
         auto extra = arena.allocate<Many>();
         abort();
-    }
-    catch (const std::bad_alloc &) {
+    } catch (const std::bad_alloc &) {
         // happy path.
     }
     TEST_PASSED;

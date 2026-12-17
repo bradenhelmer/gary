@@ -66,7 +66,6 @@ void test_lexer_dist() {
         Token(TokenKind::arrow),
         Token(TokenKind::kw_f32),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::kw_sqrt),
         Token(TokenKind::l_paren),
@@ -95,7 +94,6 @@ void test_lexer_dist() {
         Token(TokenKind::r_paren),
         Token(TokenKind::r_paren),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };
@@ -142,7 +140,6 @@ void test_lexer_saxpy() {
         Token(TokenKind::kw_f32),
         Token(TokenKind::r_square),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::kw_map),
         Token(TokenKind::l_paren),
@@ -166,7 +163,6 @@ void test_lexer_saxpy() {
         Token(TokenKind::r_square),
         Token(TokenKind::r_brace),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };
@@ -207,7 +203,6 @@ void test_lexer_dot() {
         Token(TokenKind::arrow),
         Token(TokenKind::kw_f32),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::kw_reduce),
         Token(TokenKind::l_paren),
@@ -234,7 +229,6 @@ void test_lexer_dot() {
         Token(TokenKind::r_square),
         Token(TokenKind::r_brace),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };
@@ -265,7 +259,6 @@ void test_lexer_mm() {
         Token(TokenKind::kw_i32),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::l_paren),
         Token(TokenKind::kw_min),
@@ -285,7 +278,6 @@ void test_lexer_mm() {
         Token(TokenKind::slash),
         Token(TokenKind::int_literal, "1"),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };
@@ -312,13 +304,11 @@ void test_lexer_modulo() {
         Token(TokenKind::kw_i32),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::id, "x"),
         Token(TokenKind::percent),
         Token(TokenKind::int_literal, "1"),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };
@@ -337,14 +327,11 @@ void test_lexer_mega_comp() {
 
     constexpr Token mega_comp_expected_tokens[] = {
         // clang-format off
-        Token(TokenKind::comment),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_fn),
         Token(TokenKind::id, "mega_comp_test"),
         Token(TokenKind::l_paren),
         Token(TokenKind::r_paren),
         Token(TokenKind::l_brace),
-        Token(TokenKind::newline),
         Token(TokenKind::kw_return),
         Token(TokenKind::l_paren),
         Token(TokenKind::int_literal, "1"),
@@ -382,7 +369,6 @@ void test_lexer_mega_comp() {
         Token(TokenKind::int_literal, "0"),
         Token(TokenKind::r_paren),
         Token(TokenKind::semi),
-        Token(TokenKind::newline),
         Token(TokenKind::r_brace),
         // clang-format on
     };

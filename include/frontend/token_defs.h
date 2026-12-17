@@ -15,9 +15,7 @@
 #endif
 
 GARY_TOKEN(unknown)
-GARY_TOKEN(comment)
 GARY_TOKEN(id)
-GARY_TOKEN(newline)
 GARY_TOKEN(int_literal)
 GARY_TOKEN(float_literal)
 

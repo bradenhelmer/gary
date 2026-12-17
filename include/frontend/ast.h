@@ -31,6 +31,5 @@ struct GaryProgram {
     FunctionDecl *const *decls;
     std::size_t count;
 
-public:
     void emitAST();
 };

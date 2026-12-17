@@ -21,18 +21,24 @@ private:
     void addParseError(std::string message);
     void printErrors();
 
+    // Utility
+    inline void match(TokenKind kind, std::string errorMsg) {
+        if (curr_tok.kind != kind) {
+            addParseError(errorMsg);
+        }
+    }
+
+    inline void matchAndAdvance(TokenKind kind, std::string errorMsg) {
+        if (curr_tok.kind != kind) {
+            addParseError(errorMsg);
+        }
+        advance();
+    }
+
     // Private Parsing Methods
     FunctionDecl *parseFunctionDecl();
     PrimType *parsePrimType();
     Expr *parseExpression();
-
-    inline void eatNewLines() {
-        if (curr_tok.kind == TokenKind::newline) {
-            do {
-                advance();
-            } while (curr_tok.kind == TokenKind::newline);
-        }
-    }
 
 public:
     Parser(std::string_view source, Arena &ast_arena);

@@ -7,7 +7,7 @@
 Lexer::Lexer(std::string_view source) : start(source.data()), curr(start) {}
 
 void Lexer::eatWhitespace() {
-    while (*curr == ' ' || *curr == '\t' || *curr == '\r') {
+    while (*curr == ' ' || *curr == '\t' || *curr == '\r' || *curr == '\n') {
         curr++;
         curr_col++;
     }
@@ -45,13 +45,15 @@ Token Lexer::lexIntOrFloatLiteral() {
     return ret;
 }
 
-Token Lexer::lexComment() {
+Token Lexer::eatCommentAndLex() {
     // Here we assume curr is at the first character after the '//'
     while (*curr != '\n') {
         curr++;
         curr_col++;
     }
-    return Token(TokenKind::comment);
+    curr++;
+    curr_col++;
+    return lexToken();
 }
 
 Token Lexer::lexToken() {
@@ -88,7 +90,7 @@ Token Lexer::lexToken() {
         if (*curr == '/') {
             curr++;
             curr_col++;
-            return lexComment();
+            return eatCommentAndLex();
         }
         return Token(TokenKind::slash);
     case '%':
@@ -134,11 +136,6 @@ Token Lexer::lexToken() {
             return Token(TokenKind::dotdot);
         }
         throwLexError();
-    // Newline
-    case '\n':
-        curr_line++;
-        curr_col = 1;
-        return Token(TokenKind::newline);
     case '0': {
 
         if (*curr == '.' && isdigit(*(curr + 1))) {

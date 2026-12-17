@@ -26,10 +26,15 @@ add_executable(garyc-tests ${TEST_SRC})
 target_link_libraries(garyc-tests Gary)
 add_custom_target(
   test
-  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tests/resources
-          ${CMAKE_BINARY_DIR}/resources
   COMMAND "${CMAKE_BINARY_DIR}/garyc-tests"
   DEPENDS garyc garyc-tests)
+
+add_custom_target(
+  copy_test_resources
+  COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+          ${CMAKE_SOURCE_DIR}/tests/resources ${CMAKE_BINARY_DIR}/resources)
+add_dependencies(garyc copy_test_resources)
+add_dependencies(garyc-tests copy_test_resources)
 
 # Format
 add_custom_target(format clang-format -i ${SRC} ${HEADERS} ${TEST_SRC}
