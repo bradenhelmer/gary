@@ -18,6 +18,10 @@ private:
 
     void init();
     void eatWhitespace();
+    inline void eatChar() {
+        curr++;
+        curr_col++;
+    }
     Token eatCommentAndLex();
     Token lexIdOrKeyword();
     Token lexIntOrFloatLiteral();
@@ -32,5 +36,8 @@ public:
     void printFile();
     Token lexToken();
     int getCurrLine() const { return curr_line; }
-    int getCurrCol() const { return curr_col; }
+    int getCurrCol() const {
+        return curr_col - 1;
+    } // The token will have been passed by now, so subtract 1 to get the last character in the
+      // token.
 };

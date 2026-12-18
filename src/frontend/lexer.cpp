@@ -1,15 +1,23 @@
 #include "frontend/lexer.h"
 #include <cctype>
 #include <fcntl.h>
+#include <iostream>
+#include <optional>
 #include <sys/mman.h>
 #include <unistd.h>
 
-Lexer::Lexer(std::string_view source) : start(source.data()), curr(start) {}
+Lexer::Lexer(std::string_view source)
+    : start(source.data()), curr(start), curr_col(1), curr_line(1) {}
 
 void Lexer::eatWhitespace() {
     while (*curr == ' ' || *curr == '\t' || *curr == '\r' || *curr == '\n') {
+        if (*curr == '\n') {
+            curr_col = 0;
+            curr_line++;
+        } else {
+            curr_col++;
+        }
         curr++;
-        curr_col++;
     }
 }
 
@@ -18,8 +26,7 @@ Token Lexer::lexIdOrKeyword() {
     const char *start = curr - 1;
     auto isIdChar = [&](char c) { return isdigit(c) || isalpha(c) || c == '_'; };
     while (isIdChar(*curr)) {
-        curr++;
-        curr_col++;
+        eatChar();
     }
     std::string_view lexeme(start, curr - start);
     auto it = keywordMap.find(lexeme);
@@ -38,8 +45,7 @@ Token Lexer::lexIntOrFloatLiteral() {
             dot_seen = true;
             ret.kind = TokenKind::float_literal;
         }
-        curr++;
-        curr_col++;
+        eatChar();
     }
     ret.str_value = std::string_view(start, curr - start);
     return ret;
@@ -48,11 +54,9 @@ Token Lexer::lexIntOrFloatLiteral() {
 Token Lexer::eatCommentAndLex() {
     // Here we assume curr is at the first character after the '//'
     while (*curr != '\n') {
-        curr++;
-        curr_col++;
+        eatChar();
     }
-    curr++;
-    curr_col++;
+    eatChar();
     return lexToken();
 }
 
@@ -81,15 +85,13 @@ Token Lexer::lexToken() {
         return Token(TokenKind::plus);
     case '-':
         if (*curr == '>') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::arrow);
         }
         return Token(TokenKind::minus);
     case '/':
         if (*curr == '/') {
-            curr++;
-            curr_col++;
+            eatChar();
             return eatCommentAndLex();
         }
         return Token(TokenKind::slash);
@@ -97,29 +99,25 @@ Token Lexer::lexToken() {
         return Token(TokenKind::percent);
     case '<':
         if (*curr == '=') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::lessequal);
         }
         return Token(TokenKind::less);
     case '>':
         if (*curr == '=') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::greaterequal);
         }
         return Token(TokenKind::greater);
     case '!':
         if (*curr == '=') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::exclaimequal);
         }
         throwLexError();
     case '=':
         if (*curr == '=') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::equalequal);
         }
         throwLexError();
@@ -131,8 +129,7 @@ Token Lexer::lexToken() {
         return Token(TokenKind::comma);
     case '.':
         if (*curr == '.') {
-            curr++;
-            curr_col++;
+            eatChar();
             return Token(TokenKind::dotdot);
         }
         throwLexError();
@@ -140,11 +137,9 @@ Token Lexer::lexToken() {
 
         if (*curr == '.' && isdigit(*(curr + 1))) {
             const char *start = curr - 1;
-            curr++;
-            curr_col++;
+            eatChar();
             while (isdigit(*curr)) {
-                curr++;
-                curr_col++;
+                eatChar();
             }
             return Token(TokenKind::float_literal, std::string_view(start, curr - start));
         }
