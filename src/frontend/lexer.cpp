@@ -12,7 +12,7 @@ Lexer::Lexer(std::string_view source)
 void Lexer::eatWhitespace() {
     while (*curr == ' ' || *curr == '\t' || *curr == '\r' || *curr == '\n') {
         if (*curr == '\n') {
-            curr_col = 0;
+            curr_col = 1;
             curr_line++;
         } else {
             curr_col++;
