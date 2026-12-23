@@ -22,6 +22,12 @@ int main(int argc, char *argv[]) {
 
     GaryProgram *ast = parser.parseGaryProgram();
 
+    auto errors = parser.getErrors();
+    if (!errors.empty()) {
+        parser.printErrors();
+        return 1;
+    }
+
     if (argc > 2) {
         std::string option = argv[2];
         if (option == "--emit-ast") {

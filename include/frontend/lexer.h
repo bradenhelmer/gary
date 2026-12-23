@@ -12,6 +12,7 @@ class Lexer {
 private:
     const char *start;
     const char *curr;
+    const char *end;
 
     int curr_line;
     int curr_col;
@@ -40,4 +41,6 @@ public:
         return curr_col - 1;
     } // The token will have been passed by now, so subtract 1 to get the last character in the
       // token.
+
+    bool atEnd() const { return curr >= end; }
 };

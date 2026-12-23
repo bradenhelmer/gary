@@ -1,13 +1,12 @@
 #include "frontend/lexer.h"
 #include <cctype>
 #include <fcntl.h>
-#include <iostream>
 #include <optional>
 #include <sys/mman.h>
 #include <unistd.h>
 
 Lexer::Lexer(std::string_view source)
-    : start(source.data()), curr(start), curr_col(1), curr_line(1) {}
+    : start(source.data()), curr(start), end(source.end()), curr_col(1), curr_line(1) {}
 
 void Lexer::eatWhitespace() {
     while (*curr == ' ' || *curr == '\t' || *curr == '\r' || *curr == '\n') {

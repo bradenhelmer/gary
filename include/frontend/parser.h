@@ -4,6 +4,7 @@
 #include "frontend/lexer.h"
 #include "frontend/token.h"
 #include "util/arena.h"
+#include <optional>
 #include <string>
 
 class Parser {
@@ -18,25 +19,30 @@ private:
 
     void advance() { curr_tok = lexer.lexToken(); }
 
-    void addParseError(std::string message);
-    void printErrors();
+    void addParseError(std::string_view message);
 
     // Utility
-    inline void match(TokenKind kind, std::string errorMsg) {
-        if (curr_tok.kind != kind) {
-            addParseError(errorMsg);
+    template <TokenKind... Ks> inline bool match() {
+        if (((curr_tok.kind == Ks) || ...)) {
+            advance();
+            return true;
         }
+        return false;
     }
 
-    inline void matchAndAdvance(TokenKind kind, std::string errorMsg) {
-        if (curr_tok.kind != kind) {
-            addParseError(errorMsg);
+    template <TokenKind... Ks> inline std::optional<Token> expect(std::string_view what) {
+        if (((curr_tok.kind == Ks) || ...)) {
+            Token ret = curr_tok;
+            advance();
+            return ret;
         }
-        advance();
+        addParseError(std::format("Expected {}, got {}.", what, tokenNames[curr_tok.kind]));
+        return std::nullopt;
     }
 
     // Private Parsing Methods
     FunctionDecl *parseFunctionDecl();
+    void syncToFn();
     PrimType *parsePrimType();
     Expr *parseExpression();
 
@@ -44,4 +50,7 @@ public:
     Parser(std::string_view source, Arena &ast_arena);
 
     GaryProgram *parseGaryProgram();
+
+    void printErrors();
+    const std::vector<std::string> &getErrors() const { return errors; }
 };

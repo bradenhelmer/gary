@@ -9,7 +9,7 @@ Parser::Parser(std::string_view source, Arena &ast_arena) : lexer(source), ast_a
     errors.reserve(10);
 }
 
-void Parser::addParseError(std::string message) {
+void Parser::addParseError(std::string_view message) {
     errors.push_back(
         std::format("Parse error: {} at {}:{}", message, lexer.getCurrLine(), lexer.getCurrCol()));
 };
@@ -27,10 +27,15 @@ GaryProgram *Parser::parseGaryProgram() {
 
     advance();
 
-    match(TokenKind::kw_fn, "expected function declaration with 'fn' keyword.");
-
-    while (curr_tok.kind == TokenKind::kw_fn) {
-        local_function_decls.push_back(parseFunctionDecl());
+    while (!lexer.atEnd()) {
+        if (match<TokenKind::kw_fn>()) {
+            if (FunctionDecl *decl = parseFunctionDecl()) {
+                local_function_decls.push_back(decl);
+            }
+        } else {
+            addParseError("Expected 'fn' or end of file.");
+            syncToFn();
+        }
     }
 
     GaryProgram *program = ast_arena.allocate<GaryProgram>();
@@ -41,59 +46,79 @@ GaryProgram *Parser::parseGaryProgram() {
     program->decls = func_decls;
     program->count = local_function_decls.size();
 
-    printErrors();
-
     return program;
 }
 
+void Parser::syncToFn() {
+    while (curr_tok.kind != TokenKind::kw_fn && !lexer.atEnd()) {
+        advance();
+    }
+}
+
 FunctionDecl *Parser::parseFunctionDecl() {
-    advance(); // Eat fn
-    match(TokenKind::id, "expected function identifier.");
+
+    auto func_id = expect<TokenKind::id>("function identifier.");
+    if (!func_id) {
+        return nullptr;
+    }
 
     FunctionDecl *decl = ast_arena.allocate<FunctionDecl>();
+    decl->name = func_id->str_value.value();
 
-    decl->name = curr_tok.str_value.value();
-    advance(); // Eat id
+    if (!expect<TokenKind::l_paren>("'(' after function identifier")) {
+        return nullptr;
+    }
 
-    matchAndAdvance(TokenKind::l_paren, "expected '(' after function identifier.");
-
-    if (curr_tok.kind == TokenKind::r_paren) {
+    if (match<TokenKind::r_paren>()) {
         decl->param_count = 0;
-        advance();
     } else {
-        // if (curr_tok != TokenKind::id) {
-        //     addParseError()
-        // }
-        std::vector<ParamDecl *> local_param_decls;
         // Parse param list.
     }
 
-    matchAndAdvance(TokenKind::arrow, "expected '->' after ')'.");
+    if (!expect<TokenKind::arrow>("'->' after ')'")) {
+        return nullptr;
+    }
 
-    decl->return_type = parsePrimType();
+    PrimType *return_type = parsePrimType();
 
-    matchAndAdvance(TokenKind::l_brace, "expected '{' after return type!");
-    matchAndAdvance(TokenKind::kw_return, "expected 'return' keyword at start of function body");
+    if (!return_type) {
+        return nullptr;
+    }
+
+    decl->return_type = return_type;
+
+    if (!expect<TokenKind::l_brace>("'{' after return type")) {
+        return nullptr;
+    }
+    if (!expect<TokenKind::kw_return>("'return' keyword at start of function body")) {
+        return nullptr;
+    }
 
     decl->return_expression = parseExpression();
 
-    matchAndAdvance(TokenKind::semi, "expected ';' after return expression.");
-    matchAndAdvance(TokenKind::r_brace, "expected '}' after function body.");
+    if (!expect<TokenKind::semi>("';' after return expression")) {
+        return nullptr;
+    }
+    if (!expect<TokenKind::r_brace>("'}' after function body")) {
+        return nullptr;
+    }
 
     return decl;
 }
 
 PrimType *Parser::parsePrimType() {
-    advance();
-    PrimType *pt = ast_arena.allocate<PrimType>();
-    pt->type = TokenKind::kw_i32;
-    return pt;
+    if (match<TokenKind::l_square>()) {
+        auto base_type = expect<TokenKind::kw_i32, TokenKind::kw_f32>("f32 or i32 for array type");
+        if (!base_type || !expect<TokenKind::r_square>("']' after array base type")) {
+            return nullptr;
+        }
+        return ast_arena.allocate<PrimType>(base_type->kind, true);
+    }
+    if (auto type = expect<TokenKind::kw_i32, TokenKind::kw_f32>("f32 or i32 for scalar type")) {
+        return ast_arena.allocate<PrimType>(type->kind, false);
+    }
+
+    return nullptr;
 }
 
-Expr *Parser::parseExpression() {
-    advance();
-    Expr *e = ast_arena.allocate<Expr>();
-    e->value = 1;
-
-    return e;
-}
+Expr *Parser::parseExpression() { return nullptr; }

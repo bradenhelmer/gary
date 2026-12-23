@@ -1,0 +1,7 @@
+fn gb() -> i32 {
+    return $;
+}
+
+fn valid() -> i32 {
+    return 1;
+}

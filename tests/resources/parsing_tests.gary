@@ -1,3 +1,0 @@
-fn func_decl_basic() -> i32 {
-    return 1;
-}

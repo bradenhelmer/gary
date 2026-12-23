@@ -1,4 +1,4 @@
-// AST method implementations.
+// AST method implementations.ast
 #include "frontend/ast.h"
 #include <iostream>
 

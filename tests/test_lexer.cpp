@@ -9,7 +9,8 @@
 
 void test_lexer_init() {
     auto input_filename = "resources/one.gary";
-    Lexer lexer(SourceFile(input_filename).view());
+    auto one = SourceFile(input_filename);
+    Lexer lexer(one.view());
     TEST_PASSED;
 }
 
