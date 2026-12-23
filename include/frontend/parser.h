@@ -42,6 +42,7 @@ private:
 
     // Private Parsing Methods
     FunctionDecl *parseFunctionDecl();
+    ParamDecl *parseParamDecl();
     void syncToFn();
     PrimType *parsePrimType();
     Expr *parseExpression();

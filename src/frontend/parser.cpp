@@ -72,7 +72,27 @@ FunctionDecl *Parser::parseFunctionDecl() {
     if (match<TokenKind::r_paren>()) {
         decl->param_count = 0;
     } else {
-        // Parse param list.
+        std::vector<ParamDecl *> local_param_decls;
+        ParamDecl *first = parseParamDecl();
+        if (!first) {
+            return nullptr;
+        }
+
+        local_param_decls.push_back(first);
+        while (match<TokenKind::comma>()) {
+            if (ParamDecl *param_decl = parseParamDecl()) {
+                local_param_decls.push_back(param_decl);
+            }
+        }
+
+        if (!expect<TokenKind::r_paren>("')' after parameter declarations")) {
+            return nullptr;
+        }
+
+        ParamDecl **param_decls = ast_arena.allocate_many<ParamDecl *>(local_param_decls.size());
+        std::copy(local_param_decls.begin(), local_param_decls.end(), param_decls);
+        decl->param_decls = param_decls;
+        decl->param_count = local_param_decls.size();
     }
 
     if (!expect<TokenKind::arrow>("'->' after ')'")) {
@@ -106,6 +126,27 @@ FunctionDecl *Parser::parseFunctionDecl() {
     return decl;
 }
 
+ParamDecl *Parser::parseParamDecl() {
+
+    auto id = expect<TokenKind::id>("parameter identifier");
+    if (!id) {
+        return nullptr;
+    }
+    ParamDecl *decl = ast_arena.allocate<ParamDecl>();
+    decl->name = id->str_value.value();
+
+    if (!expect<TokenKind::colon>("':' after parameter identifier")) {
+        return nullptr;
+    }
+
+    PrimType *param_type = parsePrimType();
+    if (!param_type) {
+        return nullptr;
+    }
+    decl->type = param_type;
+    return decl;
+}
+
 PrimType *Parser::parsePrimType() {
     if (match<TokenKind::l_square>()) {
         auto base_type = expect<TokenKind::kw_i32, TokenKind::kw_f32>("f32 or i32 for array type");
@@ -121,4 +162,7 @@ PrimType *Parser::parsePrimType() {
     return nullptr;
 }
 
-Expr *Parser::parseExpression() { return nullptr; }
+Expr *Parser::parseExpression() {
+    advance();
+    return ast_arena.allocate<Expr>(1);
+}

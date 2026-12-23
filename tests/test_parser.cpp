@@ -9,7 +9,6 @@ void test_parser_missing_name(Arena &ast_arena) {
     Parser parser(file.view(), ast_arena);
     GaryProgram *ast = parser.parseGaryProgram();
     auto errors = parser.getErrors();
-    parser.printErrors();
     assert(!errors.empty() && "Got no errrors, expected 1");
     TEST_PASSED;
 }
