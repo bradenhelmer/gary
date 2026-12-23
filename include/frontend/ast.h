@@ -6,8 +6,45 @@
 #include <format>
 #include <string_view>
 
+enum ExprKind {
+    UNKNOWN,
+    LITERAL,
+    REFERENCE,
+    BINOP,
+
+};
+
 struct Expr {
-    int value;
+    const ExprKind kind;
+
+    Expr() = delete;
+
+protected:
+    explicit Expr(ExprKind kind) : kind(kind) {}
+};
+
+struct LiteralExpr : public Expr {
+    std::string_view literal;
+
+    LiteralExpr(std::string_view literal) : Expr(ExprKind::LITERAL), literal(literal) {}
+    std::string_view describe() { return literal; }
+};
+
+struct ReferenceExpr : public Expr {
+
+    std::string_view reference;
+
+    ReferenceExpr(std::string_view reference) : Expr(ExprKind::REFERENCE), reference(reference) {}
+    std::string_view describe() { return reference; }
+};
+
+struct BinOpExpr : public Expr {
+    Expr *LHS;
+    Expr *RHS;
+    TokenKind op;
+
+    BinOpExpr(Expr *LHS, Expr *RHS, TokenKind op)
+        : Expr(ExprKind::BINOP), LHS(LHS), RHS(RHS), op(op) {}
 };
 
 struct PrimType {

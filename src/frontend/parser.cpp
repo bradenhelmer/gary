@@ -162,7 +162,60 @@ PrimType *Parser::parsePrimType() {
     return nullptr;
 }
 
-Expr *Parser::parseExpression() {
+Expr *Parser::parseLeaf() {
+    switch (curr_tok.kind) {
+    case TokenKind::id:
+        return ast_arena.allocate<ReferenceExpr>(curr_tok.str_value.value());
+    case TokenKind::int_literal:
+    case TokenKind::float_literal:
+        return ast_arena.allocate<LiteralExpr>(curr_tok.str_value.value());
+    default:
+        addParseError("Error parsing expression!");
+        return nullptr;
+    }
+}
+
+Expr *Parser::parseBinOpExpression(Expr *lhs, PrecLevel min_prec) {
+
+    TokenKind op = curr_tok.kind;
+    if (!isBinOp(op)) {
+        return lhs;
+    }
     advance();
-    return ast_arena.allocate<Expr>(1);
+
+    PrecLevel next_prec = getPrecedence(op);
+    if (next_prec <= min_prec) {
+        return lhs;
+    } else {
+        Expr *rhs = parseExpression(next_prec);
+        return ast_arena.allocate<BinOpExpr>(lhs, rhs, op);
+    }
+}
+
+Expr *Parser::parseExpression(PrecLevel min_prec) {
+
+    // 2 + 3 * 6
+    //     +
+    //    / \
+    //    2  *
+    //      / \
+    //      3  6
+
+    Expr *left = parseLeaf();
+    if (!left) {
+        std::cout << "TEST\n";
+        return nullptr;
+    }
+
+    advance();
+
+    while (true) {
+        Expr *node = parseBinOpExpression(left, min_prec);
+        if (node == left) {
+            break;
+        }
+        left = node;
+    }
+
+    return left;
 }

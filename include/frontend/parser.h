@@ -45,7 +45,9 @@ private:
     ParamDecl *parseParamDecl();
     void syncToFn();
     PrimType *parsePrimType();
-    Expr *parseExpression();
+    Expr *parseLeaf();
+    Expr *parseBinOpExpression(Expr *lhs, PrecLevel min_prec);
+    Expr *parseExpression(PrecLevel min_prec = LOWEST);
 
 public:
     Parser(std::string_view source, Arena &ast_arena);

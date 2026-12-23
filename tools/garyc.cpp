@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
 
     SourceFile input_file(argv[1]);
 
-    Arena arena(8192);
+    Arena arena(16384);
 
     Parser parser(input_file.view(), arena);
 

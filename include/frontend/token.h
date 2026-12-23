@@ -36,3 +36,50 @@ struct Token {
     TokenKind kind;
     std::optional<std::string_view> str_value;
 };
+
+enum PrecLevel {
+    LOWEST = -1,
+    EQUALITY = 1,
+    RELATIONAL = 2,
+    ADDITIVE = 3,
+    MULTIPLICATIVE = 4,
+};
+
+inline PrecLevel getPrecedence(TokenKind kind) {
+    switch (kind) {
+    case TokenKind::equalequal:
+    case TokenKind::exclaimequal:
+        return EQUALITY;
+    case TokenKind::less:
+    case TokenKind::lessequal:
+    case TokenKind::greater:
+    case TokenKind::greaterequal:
+        return RELATIONAL;
+    case TokenKind::plus:
+    case TokenKind::minus:
+        return ADDITIVE;
+    case TokenKind::star:
+    case TokenKind::slash:
+        return MULTIPLICATIVE;
+    default:
+        return LOWEST;
+    }
+}
+
+inline bool isBinOp(TokenKind kind) {
+    switch (kind) {
+    case TokenKind::equalequal:
+    case TokenKind::exclaimequal:
+    case TokenKind::less:
+    case TokenKind::lessequal:
+    case TokenKind::greater:
+    case TokenKind::greaterequal:
+    case TokenKind::plus:
+    case TokenKind::minus:
+    case TokenKind::star:
+    case TokenKind::slash:
+        return true;
+    default:
+        return false;
+    }
+}
