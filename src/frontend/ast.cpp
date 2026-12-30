@@ -2,6 +2,39 @@
 #include "frontend/ast.h"
 #include <iostream>
 
+static void emitIndent(std::size_t indent) {
+    for (int i = 0; i < indent; i++) {
+        std::cout << "  ";
+    }
+}
+
+void emitExpr(Expr *expr, std::size_t indent) {
+    emitIndent(indent);
+    switch (expr->kind) {
+    case REFERENCE: {
+        ReferenceExpr *refExpr = static_cast<ReferenceExpr *>(expr);
+        std::cout << std::format("ReferenceExpr<id={}>\n", refExpr->reference);
+        break;
+    }
+    case LITERAL: {
+        LiteralExpr *litExpr = static_cast<LiteralExpr *>(expr);
+        std::cout << std::format("LiteralExpr<value={}>\n", litExpr->literal);
+        break;
+    }
+    case BINOP: {
+        BinOpExpr *binOp = static_cast<BinOpExpr *>(expr);
+        std::cout << "BinOpExpr:\n";
+        emitExpr(binOp->LHS, indent + 1);
+        emitIndent(indent + 2);
+        std::cout << std::format("Op<{}>\n", binOp->describeOp());
+        emitExpr(binOp->RHS, indent + 1);
+        break;
+    }
+    case UNKNOWN:
+        std::cout << "Expr with kind UNKNOWN encountered.\n";
+    }
+}
+
 void GaryProgram::emitAST() {
     for (int i = 0; i < count; i++) {
         FunctionDecl *const decl = decls[i];
@@ -15,7 +48,7 @@ void GaryProgram::emitAST() {
                           << ", type=" << param_decl->type->describe() << ">\n";
             }
         }
-        // std::cout << "  ReturnExpression\n";
-        // std::cout << "    Expression: " << decl->return_expression->value << "\n";
+        std::cout << "  Returns:\n";
+        emitExpr(decl->return_expression, 2);
     }
 }

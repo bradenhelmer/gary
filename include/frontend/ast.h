@@ -27,7 +27,6 @@ struct LiteralExpr : public Expr {
     std::string_view literal;
 
     LiteralExpr(std::string_view literal) : Expr(ExprKind::LITERAL), literal(literal) {}
-    std::string_view describe() { return literal; }
 };
 
 struct ReferenceExpr : public Expr {
@@ -35,7 +34,6 @@ struct ReferenceExpr : public Expr {
     std::string_view reference;
 
     ReferenceExpr(std::string_view reference) : Expr(ExprKind::REFERENCE), reference(reference) {}
-    std::string_view describe() { return reference; }
 };
 
 struct BinOpExpr : public Expr {
@@ -45,7 +43,32 @@ struct BinOpExpr : public Expr {
 
     BinOpExpr(Expr *LHS, Expr *RHS, TokenKind op)
         : Expr(ExprKind::BINOP), LHS(LHS), RHS(RHS), op(op) {}
+
+    std::string_view describeOp() {
+        switch (op) {
+        case TokenKind::plus:
+            return "ADD";
+        case TokenKind::minus:
+            return "SUB";
+        case TokenKind::star:
+            return "MUL";
+        case TokenKind::slash:
+            return "DIV";
+        case TokenKind::less:
+            return "LESS";
+        case TokenKind::lessequal:
+            return "LESS_EQUAL";
+        case TokenKind::greater:
+            return "GREATER";
+        case TokenKind::greaterequal:
+            return "GREATER_EQUAL";
+        default:
+            return "UNKNOWN";
+        }
+    }
 };
+
+void emitExpr(Expr *expr, std::size_t indent = 0);
 
 struct PrimType {
     TokenKind type;

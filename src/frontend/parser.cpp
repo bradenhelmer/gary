@@ -115,6 +115,7 @@ FunctionDecl *Parser::parseFunctionDecl() {
     }
 
     decl->return_expression = parseExpression();
+    emitExpr(decl->return_expression);
 
     if (!expect<TokenKind::semi>("';' after return expression")) {
         return nullptr;
@@ -164,11 +165,17 @@ PrimType *Parser::parsePrimType() {
 
 Expr *Parser::parseLeaf() {
     switch (curr_tok.kind) {
-    case TokenKind::id:
-        return ast_arena.allocate<ReferenceExpr>(curr_tok.str_value.value());
+    case TokenKind::id: {
+        auto id_str = curr_tok.str_value.value();
+        advance();
+        return ast_arena.allocate<ReferenceExpr>(id_str);
+    }
     case TokenKind::int_literal:
-    case TokenKind::float_literal:
-        return ast_arena.allocate<LiteralExpr>(curr_tok.str_value.value());
+    case TokenKind::float_literal: {
+        auto literal_str = curr_tok.str_value.value();
+        advance();
+        return ast_arena.allocate<LiteralExpr>(literal_str);
+    }
     default:
         addParseError("Error parsing expression!");
         return nullptr;
@@ -178,36 +185,21 @@ Expr *Parser::parseLeaf() {
 Expr *Parser::parseBinOpExpression(Expr *lhs, PrecLevel min_prec) {
 
     TokenKind op = curr_tok.kind;
-    if (!isBinOp(op)) {
+    PrecLevel next_prec = getPrecedence(op);
+    if (!isBinOp(op) || next_prec <= min_prec) {
         return lhs;
     }
     advance();
-
-    PrecLevel next_prec = getPrecedence(op);
-    if (next_prec <= min_prec) {
-        return lhs;
-    } else {
-        Expr *rhs = parseExpression(next_prec);
-        return ast_arena.allocate<BinOpExpr>(lhs, rhs, op);
-    }
+    Expr *rhs = parseExpression(next_prec);
+    return ast_arena.allocate<BinOpExpr>(lhs, rhs, op);
 }
 
 Expr *Parser::parseExpression(PrecLevel min_prec) {
 
-    // 2 + 3 * 6
-    //     +
-    //    / \
-    //    2  *
-    //      / \
-    //      3  6
-
     Expr *left = parseLeaf();
     if (!left) {
-        std::cout << "TEST\n";
         return nullptr;
     }
-
-    advance();
 
     while (true) {
         Expr *node = parseBinOpExpression(left, min_prec);

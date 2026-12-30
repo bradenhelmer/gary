@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <iostream>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -35,6 +36,19 @@ const std::unordered_map<std::string, TokenKind, StringHash, StringEquals> keywo
 struct Token {
     TokenKind kind;
     std::optional<std::string_view> str_value;
+
+    void describe() const {
+        switch (kind) {
+        case TokenKind::id:
+        case TokenKind::int_literal:
+        case TokenKind::float_literal:
+            std::cout << std::format("Tok<{}, value={}>\n", tokenNames[kind], str_value.value());
+            return;
+        default:
+            std::cout << std::format("Tok<{}>\n", tokenNames[kind]);
+            return;
+        }
+    }
 };
 
 enum PrecLevel {
