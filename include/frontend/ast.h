@@ -11,10 +11,12 @@ enum ExprKind {
     LITERAL,
     REFERENCE,
     BINOP,
+    UNARYOP,
     FUNC_CALL,
     ARRAY_SUBSCRIPT,
     MAP_PRIMITIVE,
-    REDUCE_PRIMITIVE
+    REDUCE_PRIMITIVE,
+    ACC,
 };
 
 struct Expr {
@@ -46,30 +48,38 @@ struct BinOpExpr : public Expr {
 
     BinOpExpr(Expr *LHS, Expr *RHS, TokenKind op)
         : Expr(ExprKind::BINOP), LHS(LHS), RHS(RHS), op(op) {}
-
-    std::string_view describeOp() {
-        switch (op) {
-        case TokenKind::plus:
-            return "ADD";
-        case TokenKind::minus:
-            return "SUB";
-        case TokenKind::star:
-            return "MUL";
-        case TokenKind::slash:
-            return "DIV";
-        case TokenKind::less:
-            return "LESS";
-        case TokenKind::lessequal:
-            return "LESS_EQUAL";
-        case TokenKind::greater:
-            return "GREATER";
-        case TokenKind::greaterequal:
-            return "GREATER_EQUAL";
-        default:
-            return "UNKNOWN";
-        }
-    }
 };
+
+struct UnaryOpExpr : public Expr {
+    Expr *expr;
+    TokenKind op;
+    UnaryOpExpr(Expr *expr, TokenKind op) : Expr(UNARYOP), expr(expr), op(op) {}
+};
+
+inline std::string_view describeOp(TokenKind op) {
+    switch (op) {
+    case TokenKind::plus:
+        return "ADD";
+    case TokenKind::minus:
+        return "SUB";
+    case TokenKind::star:
+        return "MUL";
+    case TokenKind::slash:
+        return "DIV";
+    case TokenKind::percent:
+        return "MOD";
+    case TokenKind::less:
+        return "LESS";
+    case TokenKind::lessequal:
+        return "LESS_EQUAL";
+    case TokenKind::greater:
+        return "GREATER";
+    case TokenKind::greaterequal:
+        return "GREATER_EQUAL";
+    default:
+        return "UNKNOWN";
+    }
+}
 
 struct FunctionCallExpr : public Expr {
     std::string_view id;
@@ -108,6 +118,10 @@ struct ReducePrimitiveExpr : public Expr {
                         Expr *init_expression, Expr *reduce_expression)
         : Expr(REDUCE_PRIMITIVE), index_id(index_id), range_start(range_start),
           range_end(range_end), init_expr(init_expression), reduce_expr(reduce_expression) {}
+};
+
+struct AccExpr : public Expr {
+    AccExpr() : Expr(ACC) {}
 };
 
 void emitExpr(Expr *expr, std::size_t indent = 0);

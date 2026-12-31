@@ -100,28 +100,19 @@ FunctionDecl *Parser::parseFunctionDecl() {
     }
 
     PrimType *return_type = parsePrimType();
-
-    if (!return_type) {
+    if (!return_type || !expect<TokenKind::l_brace>("'{' after return type") ||
+        !expect<TokenKind::kw_return>("'return' keyword at start of function body")) {
         return nullptr;
     }
-
     decl->return_type = return_type;
 
-    if (!expect<TokenKind::l_brace>("'{' after return type")) {
-        return nullptr;
-    }
-    if (!expect<TokenKind::kw_return>("'return' keyword at start of function body")) {
+    Expr *return_expression = parseExpression();
+    if (!return_expression || !expect<TokenKind::semi>("';' after return expression") ||
+        !expect<TokenKind::r_brace>("'}' after function body")) {
         return nullptr;
     }
 
-    decl->return_expression = parseExpression();
-
-    if (!expect<TokenKind::semi>("';' after return expression")) {
-        return nullptr;
-    }
-    if (!expect<TokenKind::r_brace>("'}' after function body")) {
-        return nullptr;
-    }
+    decl->return_expression = return_expression;
 
     return decl;
 }
@@ -230,7 +221,16 @@ Expr *Parser::parseLeaf() {
 
     case TokenKind::kw_acc:
         advance();
-        return ast_arena.allocate<ReferenceExpr>("acc");
+        return ast_arena.allocate<AccExpr>();
+
+    case TokenKind::minus: {
+        advance();
+        Expr *unary_expression = parseLeaf();
+        if (!unary_expression) {
+            return nullptr;
+        }
+        return ast_arena.allocate<UnaryOpExpr>(unary_expression, TokenKind::minus);
+    }
 
     default:
         addParseError("Error parsing expression!");
@@ -269,46 +269,29 @@ Expr *Parser::parseExpression(PrecLevel min_prec) {
 }
 
 MapPrimitiveExpr *Parser::parseMapPrimitive() {
+
     if (!expect<TokenKind::l_paren>("'(' after map keyword.")) {
         return nullptr;
     }
 
     auto index_id = expect<TokenKind::id>("identifer for map index.");
-    if (!index_id) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::kw_in>("'in' after index identifier.")) {
+    if (!index_id || !expect<TokenKind::kw_in>("'in' after index identifier.")) {
         return nullptr;
     }
 
     Expr *range_start = parseExpression();
-    if (!range_start) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::dotdot>("'..' after start range.")) {
+    if (!range_start || !expect<TokenKind::dotdot>("'..' after start range.")) {
         return nullptr;
     }
 
     Expr *range_end = parseExpression();
-    if (!range_end) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::r_paren>("')' after end range.")) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::l_brace>("'{' after map call init.")) {
+    if (!range_end || !expect<TokenKind::r_paren>("')' after end range.") ||
+        !expect<TokenKind::l_brace>("'{' after map call init.")) {
         return nullptr;
     }
 
     Expr *map_expression = parseExpression();
-    if (!map_expression) {
-        return nullptr;
-    }
-    if (!expect<TokenKind::r_brace>("'}' after map expression.")) {
+    if (!map_expression || !expect<TokenKind::r_brace>("'}' after map expression.")) {
         return nullptr;
     }
 
@@ -322,54 +305,30 @@ ReducePrimitiveExpr *Parser::parseReducePrimitive() {
     }
 
     auto index_id = expect<TokenKind::id>("identifer for reduce index.");
-    if (!index_id) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::kw_in>("'in' after index identifier.")) {
+    if (!index_id || !expect<TokenKind::kw_in>("'in' after index identifier.")) {
         return nullptr;
     }
 
     Expr *range_start = parseExpression();
-    if (!range_start) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::dotdot>("'..' after start range.")) {
+    if (!range_start || !expect<TokenKind::dotdot>("'..' after start range.")) {
         return nullptr;
     }
 
     Expr *range_end = parseExpression();
-    if (!range_end) {
-        return nullptr;
-    }
 
-    if (!expect<TokenKind::comma>("',' after end range.")) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::kw_init>("'init'.")) {
+    if (!range_end || !expect<TokenKind::comma>("',' after end range.") ||
+        !expect<TokenKind::kw_init>("'init'.")) {
         return nullptr;
     }
 
     Expr *init_expr = parseExpression();
-    if (!init_expr) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::r_paren>("')' after init expression.")) {
-        return nullptr;
-    }
-
-    if (!expect<TokenKind::l_brace>("'{' after reducde call init.")) {
+    if (!init_expr || !expect<TokenKind::r_paren>("')' after init expression.") ||
+        !expect<TokenKind::l_brace>("'{' after reducde call init.")) {
         return nullptr;
     }
 
     Expr *reduce_expression = parseExpression();
-    if (!reduce_expression) {
-        return nullptr;
-    }
-    if (!expect<TokenKind::r_brace>("'}' after reduce expression.")) {
+    if (!reduce_expression || !expect<TokenKind::r_brace>("'}' after reduce expression.")) {
         return nullptr;
     }
 

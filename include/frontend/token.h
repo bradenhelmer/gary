@@ -74,6 +74,7 @@ inline PrecLevel getPrecedence(TokenKind kind) {
         return ADDITIVE;
     case TokenKind::star:
     case TokenKind::slash:
+    case TokenKind::percent:
         return MULTIPLICATIVE;
     default:
         return LOWEST;
@@ -92,6 +93,7 @@ inline bool isBinOp(TokenKind kind) {
     case TokenKind::minus:
     case TokenKind::star:
     case TokenKind::slash:
+    case TokenKind::percent:
         return true;
     default:
         return false;

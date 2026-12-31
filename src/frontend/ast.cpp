@@ -26,8 +26,16 @@ void emitExpr(Expr *expr, std::size_t indent) {
         std::cout << "BinOpExpr:\n";
         emitExpr(binOp->LHS, indent + 1);
         emitIndent(indent + 2);
-        std::cout << std::format("Op<{}>\n", binOp->describeOp());
+        std::cout << std::format("Op<{}>\n", describeOp(binOp->op));
         emitExpr(binOp->RHS, indent + 1);
+        break;
+    }
+    case UNARYOP: {
+        UnaryOpExpr *unaryOp = static_cast<UnaryOpExpr *>(expr);
+        std::cout << "UnaryOpExpr:\n";
+        emitIndent(indent + 1);
+        std::cout << std::format("Op<{}>\n", describeOp(unaryOp->op));
+        emitExpr(unaryOp->expr, indent + 1);
         break;
     }
     case FUNC_CALL: {
@@ -81,6 +89,9 @@ void emitExpr(Expr *expr, std::size_t indent) {
         emitExpr(reducePrimExpr->reduce_expr, indent + 2);
         break;
     }
+    case ACC:
+        std::cout << "AccExpr\n";
+        break;
     case UNKNOWN:
         std::cout << "Expr with kind UNKNOWN encountered.\n";
     }
