@@ -48,6 +48,8 @@ private:
     Expr *parseLeaf();
     Expr *parseBinOpExpression(Expr *lhs, PrecLevel min_prec);
     Expr *parseExpression(PrecLevel min_prec = LOWEST);
+    MapPrimitiveExpr *parseMapPrimitive();
+    ReducePrimitiveExpr *parseReducePrimitive();
 
 public:
     Parser(std::string_view source, Arena &ast_arena);

@@ -30,6 +30,57 @@ void emitExpr(Expr *expr, std::size_t indent) {
         emitExpr(binOp->RHS, indent + 1);
         break;
     }
+    case FUNC_CALL: {
+        FunctionCallExpr *funcCall = static_cast<FunctionCallExpr *>(expr);
+        std::cout << std::format("FuncCallExpr<id={}>\n", funcCall->id);
+        if (funcCall->arg_count > 0) {
+            emitIndent(indent + 1);
+            std::cout << "Arguments:\n";
+            for (int i = 0; i < funcCall->arg_count; i++) {
+                emitExpr(funcCall->args[i], indent + 2);
+            }
+        }
+        break;
+    }
+    case ARRAY_SUBSCRIPT: {
+        ArraySubscriptExpr *arraySubScript = static_cast<ArraySubscriptExpr *>(expr);
+        std::cout << std::format("ArraySubscriptExpr<base={}>\n", arraySubScript->base);
+        emitIndent(indent + 1);
+        std::cout << "Offset:\n";
+        emitExpr(arraySubScript->offset, indent + 2);
+        break;
+    }
+    case MAP_PRIMITIVE: {
+        MapPrimitiveExpr *mapPrimExpr = static_cast<MapPrimitiveExpr *>(expr);
+        std::cout << std::format("MapPrimitiveExpr<index_id={}>\n", mapPrimExpr->index_id);
+        emitIndent(indent + 1);
+        std::cout << "Range Start:\n";
+        emitExpr(mapPrimExpr->range_start, indent + 2);
+        emitIndent(indent + 1);
+        std::cout << "Range End:\n";
+        emitExpr(mapPrimExpr->range_end, indent + 2);
+        emitIndent(indent + 1);
+        std::cout << "Map Expression:\n";
+        emitExpr(mapPrimExpr->map_expr, indent + 2);
+        break;
+    }
+    case REDUCE_PRIMITIVE: {
+        ReducePrimitiveExpr *reducePrimExpr = static_cast<ReducePrimitiveExpr *>(expr);
+        std::cout << std::format("reducePrimExpr<index_id={}>\n", reducePrimExpr->index_id);
+        emitIndent(indent + 1);
+        std::cout << "Range Start:\n";
+        emitExpr(reducePrimExpr->range_start, indent + 2);
+        emitIndent(indent + 1);
+        std::cout << "Range End:\n";
+        emitExpr(reducePrimExpr->range_end, indent + 2);
+        emitIndent(indent + 1);
+        std::cout << "Acc Init Expression:\n";
+        emitExpr(reducePrimExpr->init_expr, indent + 2);
+        emitIndent(indent + 1);
+        std::cout << "Reduce Expression:\n";
+        emitExpr(reducePrimExpr->reduce_expr, indent + 2);
+        break;
+    }
     case UNKNOWN:
         std::cout << "Expr with kind UNKNOWN encountered.\n";
     }

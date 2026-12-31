@@ -11,7 +11,10 @@ enum ExprKind {
     LITERAL,
     REFERENCE,
     BINOP,
-
+    FUNC_CALL,
+    ARRAY_SUBSCRIPT,
+    MAP_PRIMITIVE,
+    REDUCE_PRIMITIVE
 };
 
 struct Expr {
@@ -66,6 +69,45 @@ struct BinOpExpr : public Expr {
             return "UNKNOWN";
         }
     }
+};
+
+struct FunctionCallExpr : public Expr {
+    std::string_view id;
+    Expr *const *args;
+    std::size_t arg_count;
+
+    FunctionCallExpr(std::string_view id, Expr **args, std::size_t arg_count)
+        : Expr(ExprKind::FUNC_CALL), id(id), args(args), arg_count(arg_count) {}
+};
+
+struct ArraySubscriptExpr : public Expr {
+    std::string_view base;
+    Expr *offset;
+
+    ArraySubscriptExpr(std::string_view base, Expr *offset)
+        : Expr(ARRAY_SUBSCRIPT), base(base), offset(offset) {}
+};
+
+struct MapPrimitiveExpr : public Expr {
+    std::string_view index_id;
+    Expr *range_start, *range_end; // Exclusive
+    Expr *map_expr;
+
+    MapPrimitiveExpr(std::string_view index_id, Expr *range_start, Expr *range_end,
+                     Expr *map_expression)
+        : Expr(MAP_PRIMITIVE), index_id(index_id), range_start(range_start), range_end(range_end),
+          map_expr(map_expression) {}
+};
+
+struct ReducePrimitiveExpr : public Expr {
+    std::string_view index_id;
+    Expr *range_start, *range_end; // Exclusive
+    Expr *init_expr;
+    Expr *reduce_expr;
+    ReducePrimitiveExpr(std::string_view index_id, Expr *range_start, Expr *range_end,
+                        Expr *init_expression, Expr *reduce_expression)
+        : Expr(REDUCE_PRIMITIVE), index_id(index_id), range_start(range_start),
+          range_end(range_end), init_expr(init_expression), reduce_expr(reduce_expression) {}
 };
 
 void emitExpr(Expr *expr, std::size_t indent = 0);

@@ -115,7 +115,6 @@ FunctionDecl *Parser::parseFunctionDecl() {
     }
 
     decl->return_expression = parseExpression();
-    emitExpr(decl->return_expression);
 
     if (!expect<TokenKind::semi>("';' after return expression")) {
         return nullptr;
@@ -168,6 +167,42 @@ Expr *Parser::parseLeaf() {
     case TokenKind::id: {
         auto id_str = curr_tok.str_value.value();
         advance();
+        if (match<TokenKind::l_paren>()) {
+
+            if (match<TokenKind::r_paren>()) {
+                return ast_arena.allocate<FunctionCallExpr>(id_str, nullptr, 0);
+            } else {
+                std::vector<Expr *> local_args;
+                Expr *first = parseExpression();
+                if (!first) {
+                    return nullptr;
+                }
+
+                local_args.push_back(first);
+                while (match<TokenKind::comma>()) {
+                    if (Expr *arg = parseExpression()) {
+                        local_args.push_back(arg);
+                    }
+                }
+
+                if (!expect<TokenKind::r_paren>("')' after arguments")) {
+                    return nullptr;
+                }
+
+                Expr **args = ast_arena.allocate_many<Expr *>(local_args.size());
+                std::copy(local_args.begin(), local_args.end(), args);
+                return ast_arena.allocate<FunctionCallExpr>(id_str, args, local_args.size());
+            }
+        }
+
+        if (match<TokenKind::l_square>()) {
+            Expr *offset = parseExpression();
+            if (!offset || !expect<TokenKind::r_square>("']' after offset expression.")) {
+                return nullptr;
+            }
+            return ast_arena.allocate<ArraySubscriptExpr>(id_str, offset);
+        }
+
         return ast_arena.allocate<ReferenceExpr>(id_str);
     }
     case TokenKind::int_literal:
@@ -176,6 +211,27 @@ Expr *Parser::parseLeaf() {
         advance();
         return ast_arena.allocate<LiteralExpr>(literal_str);
     }
+    case TokenKind::l_paren: {
+        advance();
+        Expr *leaf = parseExpression();
+        if (!expect<TokenKind::r_paren>("')' to close expression.")) {
+            return nullptr;
+        }
+        return leaf;
+    }
+
+    case TokenKind::kw_map:
+        advance();
+        return parseMapPrimitive();
+
+    case TokenKind::kw_reduce:
+        advance();
+        return parseReducePrimitive();
+
+    case TokenKind::kw_acc:
+        advance();
+        return ast_arena.allocate<ReferenceExpr>("acc");
+
     default:
         addParseError("Error parsing expression!");
         return nullptr;
@@ -210,4 +266,113 @@ Expr *Parser::parseExpression(PrecLevel min_prec) {
     }
 
     return left;
+}
+
+MapPrimitiveExpr *Parser::parseMapPrimitive() {
+    if (!expect<TokenKind::l_paren>("'(' after map keyword.")) {
+        return nullptr;
+    }
+
+    auto index_id = expect<TokenKind::id>("identifer for map index.");
+    if (!index_id) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::kw_in>("'in' after index identifier.")) {
+        return nullptr;
+    }
+
+    Expr *range_start = parseExpression();
+    if (!range_start) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::dotdot>("'..' after start range.")) {
+        return nullptr;
+    }
+
+    Expr *range_end = parseExpression();
+    if (!range_end) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::r_paren>("')' after end range.")) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::l_brace>("'{' after map call init.")) {
+        return nullptr;
+    }
+
+    Expr *map_expression = parseExpression();
+    if (!map_expression) {
+        return nullptr;
+    }
+    if (!expect<TokenKind::r_brace>("'}' after map expression.")) {
+        return nullptr;
+    }
+
+    return ast_arena.allocate<MapPrimitiveExpr>(index_id->str_value.value(), range_start, range_end,
+                                                map_expression);
+}
+
+ReducePrimitiveExpr *Parser::parseReducePrimitive() {
+    if (!expect<TokenKind::l_paren>("'(' after reduce keyword.")) {
+        return nullptr;
+    }
+
+    auto index_id = expect<TokenKind::id>("identifer for reduce index.");
+    if (!index_id) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::kw_in>("'in' after index identifier.")) {
+        return nullptr;
+    }
+
+    Expr *range_start = parseExpression();
+    if (!range_start) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::dotdot>("'..' after start range.")) {
+        return nullptr;
+    }
+
+    Expr *range_end = parseExpression();
+    if (!range_end) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::comma>("',' after end range.")) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::kw_init>("'init'.")) {
+        return nullptr;
+    }
+
+    Expr *init_expr = parseExpression();
+    if (!init_expr) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::r_paren>("')' after init expression.")) {
+        return nullptr;
+    }
+
+    if (!expect<TokenKind::l_brace>("'{' after reducde call init.")) {
+        return nullptr;
+    }
+
+    Expr *reduce_expression = parseExpression();
+    if (!reduce_expression) {
+        return nullptr;
+    }
+    if (!expect<TokenKind::r_brace>("'}' after reduce expression.")) {
+        return nullptr;
+    }
+
+    return ast_arena.allocate<ReducePrimitiveExpr>(index_id->str_value.value(), range_start,
+                                                   range_end, init_expr, reduce_expression);
 }
